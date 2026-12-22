@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ApexFit AI — PWA Treino & Bioimpedância</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --blue-dark: #0284c7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 94px;
+      line-height: 1.45;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.93);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .brand span { font-size: 0.74rem; color: var(--muted); display: block; }
+
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    button, input, select, textarea { font-family: inherit; color: var(--text); }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary { background: var(--blue-dark); border-color: var(--blue); }
+    button.success { background: #059669; border-color: var(--emerald); }
+    button.ghost { background: transparent; }
+
+    main { max-width: 860px; margin: 0 auto; padding: 14px 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 0.98rem; font-weight: 700; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .badge-blue { background: rgba(56, 189, 248, 0.15); color: var(--blue); border-color: rgba(56, 189, 248, 0.35); }
+    .badge-core { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
+
+    .row-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .pill {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .pill.active { background: var(--blue-dark); border-color: var(--blue); color: #fff; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .exercise-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; align-items: center; }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 1fr 44px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .set-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-align: center; }
+    .set-done { width: 44px; height: 38px; display: grid; place-items: center; padding: 0; }
+    .set-done.checked { background: var(--emerald); border-color: var(--emerald); color: #052e16; }
+
+    details {
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    summary { cursor: pointer; font-size: 0.84rem; font-weight: 700; color: var(--blue); }
+
+    .yt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      background: #dc2626;
+      border: 1px solid #ef4444;
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .term-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.83rem;
+      color: #fde68a;
+      margin: 10px 0;
+    }
+    .checkbox-line { display: flex; align-items: flex-start; gap: 8px; font-size: 0.84rem; color: var(--text); margin-top: 8px; }
+    .checkbox-line input { width: auto; margin-top: 3px; }
+
+    .timer-display {
+      font-size: 3rem;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+      color: var(--blue);
+    }
+
+    .history-item { border-bottom: 1px solid var(--border); padding: 9px 0; font-size: 0.84rem; }
+    .history-item:last-child { border-bottom: none; }
+
+    .onboarding-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.94);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .onboarding-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      border: 1px solid var(--blue);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 2px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .nav-btn.active { color: var(--blue); }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <!-- PRIMEIRO ACESSO: IDENTIFICAÇÃO / CONTA DO USUÁRIO -->
+  <div id="onboardingGate" class="onboarding-backdrop hidden">
+    <div class="onboarding-card">
+      <span class="badge badge-blue">Passo 1 de 2 • Primeiro Acesso</span>
+      <h2 style="margin:10px 0 6px;font-size:1.25rem;">ApexFit AI (PWA)</h2>
+      <p class="muted" style="margin:0 0 12px;">
+        Informe seu nome ou e-mail Google para identificar seu perfil local neste aparelho, e em seguida preencha a ficha de anamnese.
+      </p>
+      <label style="margin-bottom:10px;">Nome ou e-mail da conta
+        <input id="gateProfileInput" type="text" placeholder="ex.: seu.nome@gmail.com" />
+      </label>
+      <button id="btnGateSaveProfile" class="primary" style="width:100%;padding:12px;" type="button">
+        Continuar para Anamnese
+      </button>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <h1>ApexFit AI</h1>
+      <span id="profileStatus">Perfil: não definido • PWA</span>
+    </div>
+    <div class="header-actions">
+      <button id="btnInstall" class="primary hidden" type="button">Instalar App</button>
+      <button id="btnProfile" class="ghost" type="button">Perfil</button>
+      <button id="btnExport" class="ghost" type="button">Exportar JSON</button>
+      <label class="ghost" style="display:inline-flex;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:0.82rem;font-weight:600;cursor:pointer;color:var(--text);">
+        Importar
+        <input id="inputImport" type="file" accept=".json,application/json" class="hidden" />
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <div id="pwaHint" class="card hidden" style="border-color:rgba(56,189,248,0.45);">
+      <strong>Instalação no Android:</strong> abra este arquivo em um link <strong>HTTPS</strong> (ex.: GitHub Pages ou Netlify) no Chrome e toque em <em>Instalar aplicativo</em> para rodar em tela cheia e offline.
+    </div>
+
+    <!-- ABA 1: TREINO -->
+    <section id="tab-workout">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Semana do Ciclo (8 Semanas)</h2>
+          <span id="weekBadge" class="badge badge-blue">Semana 1 • 3 RIR</span>
+        </div>
+        <div id="weekPills" class="row-pills" style="margin-bottom:10px;"></div>
+        <div id="dayPills" class="row-pills"></div>
+      </div>
+
+      <div id="workoutList"></div>
+
+      <div class="card">
+        <button id="btnSaveSession" class="success" style="width:100%;padding:12px;" type="button">
+          Salvar Sessão no Histórico de Evolução
+        </button>
+      </div>
+    </section>
+
+    <!-- ABA 2: ANAMNESE & TUTOR IA -->
+    <section id="tab-anamnesis" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Passo 2 • Ficha de Anamnese & Tutor IA</h2>
+          <span class="badge badge-blue">8 Semanas</span>
+        </div>
+
+        <div class="grid-2">
+          <label>Objetivo principal
+            <select id="anamGoal">
+              <option value="Hipertrofia muscular">Hipertrofia muscular</option>
+              <option value="Recomposição corporal">Recomposição corporal</option>
+              <option value="Força e condicionamento">Força e condicionamento</option>
+            </select>
+          </label>
+          <label>Nível de experiência
+            <select id="anamLevel">
+              <option value="Básico / Intermediário" selected>Básico / Intermediário</option>
+              <option value="Iniciante">Iniciante</option>
+              <option value="Intermediário / Avançado">Intermediário / Avançado</option>
+            </select>
+          </label>
+          <label>Tempo disponível por sessão (min)
+            <input id="anamTime" type="number" value="65" min="30" max="150" />
+          </label>
+          <label>Equipamentos
+            <select id="anamEquip">
+              <option value="Academia comercial completa" selected>Academia comercial completa</option>
+              <option value="Halteres e polias">Halteres e polias</option>
+              <option value="Home gym básico">Home gym básico</option>
+            </select>
+          </label>
+          <label style="grid-column: 1 / -1;">Foco muscular / estético prioritário
+            <select id="anamFocus">
+              <option value="Equilíbrio geral (superiores + inferiores + core)" selected>Equilíbrio geral (superiores + inferiores + core)</option>
+              <option value="Ênfase em musculatura superior e core">Ênfase em musculatura superior e core</option>
+              <option value="Ênfase em musculatura inferior e glúteos">Ênfase em musculatura inferior e glúteos</option>
+              <option value="Foco metabólico, definição e condicionamento">Foco metabólico, definição e condicionamento</option>
+            </select>
+          </label>
+        </div>
+
+        <label style="margin-top:10px;">O que você quer alcançar? (texto livre para o Tutor IA interpretar)
+          <textarea id="anamFreeGoal" placeholder="Ex.: ganhar volume em peito, costas e ombros, manter core forte às sextas, melhorar gasto metabólico e poupar o ombro direito."></textarea>
+        </label>
+
+        <label style="margin-top:10px;">Lesões, desconfortos articulares ou observações clínicas
+          <textarea id="anamNotes" placeholder="Ex.: desconforto leve no ombro direito; sem restrição severa na lombar."></textarea>
+        </label>
+
+        <div class="term-box">
+          <strong>Termo de Aceite e Responsabilidade:</strong> Este aplicativo oferece orientações educacionais e de fitness e <strong>não substitui avaliação médica, diagnóstico clínico ou acompanhamento presencial de um profissional de Educação Física</strong>.
+          <label class="checkbox-line">
+            <input id="anamConsent" type="checkbox" />
+            <span>Li e concordo com o termo de aceite para gerar e acompanhar meu plano de treino.</span>
+          </label>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <button id="btnSaveAnamnesis" type="button">Salvar Anamnese</button>
+          <button id="btnGenerateAI" class="primary" type="button">Gerar Plano 8 Semanas</button>
+        </div>
+
+        <div id="aiFeedback" class="card" style="margin-top:12px;background:var(--bg);display:none;"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: TIMER -->
+    <section id="tab-timer" class="hidden">
+      <div class="card" style="text-align:center;">
+        <h2 class="card-title">Cronômetro de Descanso</h2>
+        <div id="timerDisplay" class="timer-display">01:30</div>
+        <div class="row-pills" style="justify-content:center;margin-bottom:12px;">
+          <button class="pill" data-preset="30" type="button">30s</button>
+          <button class="pill" data-preset="45" type="button">45s</button>
+          <button class="pill" data-preset="60" type="button">60s</button>
+          <button class="pill active" data-preset="90" type="button">90s</button>
+          <button class="pill" data-preset="120" type="button">120s</button>
+          <button class="pill" data-preset="180" type="button">180s</button>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button id="btnTimerToggle" class="primary" type="button">Iniciar</button>
+          <button id="btnTimerReset" type="button">Zerar</button>
+          <button id="btnTimerPlus" type="button">+15s</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: EVOLUÇÃO -->
+    <section id="tab-history" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Histórico de Treinos & Cargas</h2>
+          <button id="btnTutorReview" class="primary" type="button">Revisão Periódica</button>
+        </div>
+        <div id="historyList"><p class="muted">Nenhuma sessão salva ainda.</p></div>
+      </div>
+    </section>
+
+    <!-- ABA 5: BIOIMPEDÂNCIA & MEDIDAS -->
+    <section id="tab-bio" class="hidden">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">Bioimpedância & Medidas Corporais</h2>
+        <div class="grid-3">
+          <label>Peso (kg)<input id="bioWeight" type="number" step="0.1" /></label>
+          <label>% Gordura<input id="bioFat" type="number" step="0.1" /></label>
+          <label>Massa Muscular (kg)<input id="bioMuscle" type="number" step="0.1" /></label>
+          <label>Gordura Visceral<input id="bioVisceral" type="number" step="1" /></label>
+          <label>TMB (kcal)<input id="bioBmr" type="number" step="1" /></label>
+          <label>Peitoral (cm)<input id="bioChest" type="number" step="0.5" /></label>
+          <label>Cintura (cm)<input id="bioWaist" type="number" step="0.5" /></label>
+          <label>Abdômen (cm)<input id="bioAbdomen" type="number" step="0.5" /></label>
+          <label>Quadril (cm)<input id="bioHips" type="number" step="0.5" /></label>
+          <label>Braço D/E (cm)<input id="bioArm" type="number" step="0.5" /></label>
+          <label>Coxa D/E (cm)<input id="bioThigh" type="number" step="0.5" /></label>
+          <label>Panturrilha (cm)<input id="bioCalf" type="number" step="0.5" /></label>
+        </div>
+        <button id="btnSaveBio" class="success" style="margin-top:10px;width:100%;" type="button">
+          Registrar Avaliação
+        </button>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px;">Avaliações Salvas</h3>
+        <div id="bioList"><p class="muted">Nenhuma bioimpedância registrada.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="workout" type="button">Treino</button>
+    <button class="nav-btn" data-tab="anamnesis" type="button">Tutor IA</button>
+    <button class="nav-btn" data-tab="timer" type="button">Timer</button>
+    <button class="nav-btn" data-tab="history" type="button">Evolução</button>
+    <button class="nav-btn" data-tab="bio" type="button">Bio</button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'apexfit_pwa_state_v1';
+    const OPTIONAL_ENDPOINT_URL = ''; // Oculto na UI; deixe vazio para rodar 100% sem custo
+
+    const WEEKS = [
+      { w: 1, rir: '3 RIR', label: 'Adaptação & Base' },
+      { w: 2, rir: '2–3 RIR', label: 'Consolidação' },
+      { w: 3, rir: '2 RIR', label: 'Acúmulo de Carga' },
+      { w: 4, rir: '1–2 RIR', label: 'Pico de Acúmulo' },
+      { w: 5, rir: '3–4 RIR', label: 'Deload (-35% séries)' },
+      { w: 6, rir: '2 RIR', label: 'Re-aceleração' },
+      { w: 7, rir: '1–2 RIR', label: 'Sobrecarga' },
+      { w: 8, rir: '1 RIR', label: 'Consolidação' }
+    ];
+
+    const DEFAULT_PLAN = {
+      seg: {
+        title: 'Segunda — Superiores A + Core',
+        exercises: [
+          { id: 'sup_incl', name: 'Supino inclinado (halteres/máquina)', sets: 4, reps: '8–12', rest: 120, isCore: false, yt: 'supino inclinado halteres execucao shorts', how: 'Descida controlada até alongar o peitoral; cotovelos ~45°.' },
+          { id: 'rem_peito', name: 'Remada apoiada no peito', sets: 4, reps: '8–12', rest: 120, isCore: false, yt: 'remada apoiada no peito execucao shorts', how: 'Retraia as escápulas e puxe com os cotovelos.' },
+          { id: 'cruc_maq', name: 'Crucifixo na máquina (peck deck)', sets: 3, reps: '10–15', rest: 75, isCore: false, yt: 'peck deck execucao correta shorts', how: 'Amplitude segura sem soltar os ombros à frente.' },
+          { id: 'des_omb', name: 'Desenvolvimento ombros (máquina/halteres)', sets: 3, reps: '8–12', rest: 90, isCore: false, yt: 'desenvolvimento ombros halteres shorts', how: 'Tronco firme, sem arquear excessivamente a lombar.' },
+          { id: 'elev_lat', name: 'Elevação lateral', sets: 3, reps: '12–15', rest: 60, isCore: false, yt: 'elevacao lateral execucao shorts', how: 'Eleve até a linha dos ombros sem impulso.' },
+          { id: 'bracos_a', name: 'Rosca direta + Tríceps pulley', sets: 3, reps: '10–15', rest: 75, isCore: false, yt: 'triceps pulley rosca direta shorts', how: 'Cotovelos fixos ao lado do tronco.' },
+          { id: 'core_prancha', name: 'Prancha abdominal isométrica', sets: 3, reps: '30–45s', rest: 45, isCore: true, yt: 'prancha abdominal execucao shorts', how: 'Glúteos e abdômen contraídos; quadril neutro.' },
+          { id: 'core_bike', name: 'Abdominal bicicleta / queima core', sets: 3, reps: '20 reps', rest: 30, isCore: true, yt: 'abdominal bicicleta execucao shorts', how: 'Rotação controlada sem puxar o pescoço.' }
+        ]
+      },
+      ter: {
+        title: 'Terça — Inferiores A (Quadríceps)',
+        exercises: [
+          { id: 'agach', name: 'Agachamento (Smith / Hack / Livre)', sets: 4, reps: '8–12', rest: 150, isCore: false, yt: 'agachamento hack smith execucao shorts', how: 'Profundidade consistente mantendo coluna neutra.' },
+          { id: 'leg45', name: 'Leg press 45°', sets: 3, reps: '10–12', rest: 120, isCore: false, yt: 'leg press 45 execucao shorts', how: 'Joelhos acompanhando a ponta dos pés.' },
+          { id: 'extensora', name: 'Cadeira extensora', sets: 3, reps: '12–15', rest: 75, isCore: false, yt: 'cadeira extensora execucao shorts', how: 'Pausa curta no topo e descida lenta.' },
+          { id: 'flex_mesa', name: 'Mesa flexora', sets: 3, reps: '10–12', rest: 75, isCore: false, yt: 'mesa flexora execucao shorts', how: 'Quadril colado no banco.' },
+          { id: 'pant_pe', name: 'Panturrilha em pé', sets: 4, reps: '10–15', rest: 60, isCore: false, yt: 'panturrilha em pe execucao shorts', how: 'Pausa de 1s no alongamento inferior.' }
+        ]
+      },
+      qua: {
+        title: 'Quarta — Superiores B + Core',
+        exercises: [
+          { id: 'pux_alta', name: 'Puxada alta (pulldown / barra fixa)', sets: 4, reps: '8–12', rest: 120, isCore: false, yt: 'puxada alta costas execucao shorts', how: 'Depressão escapular antes de puxar.' },
+          { id: 'sup_reto', name: 'Supino reto (máquina/halteres)', sets: 3, reps: '8–12', rest: 120, isCore: false, yt: 'supino reto halteres shorts', how: 'Controle total na fase excêntrica.' },
+          { id: 'rem_uni', name: 'Remada unilateral', sets: 3, reps: '10–12', rest: 90, isCore: false, yt: 'remada unilateral halteres shorts', how: 'Evite girar o tronco.' },
+          { id: 'elev_cabo', name: 'Elevação lateral no cabo/máquina', sets: 4, reps: '12–15', rest: 60, isCore: false, yt: 'elevacao lateral cabo shorts', how: 'Tensão constante.' },
+          { id: 'cruc_inv', name: 'Crucifixo inverso', sets: 3, reps: '12–15', rest: 60, isCore: false, yt: 'crucifixo inverso execucao shorts', how: 'Foco no deltoide posterior.' },
+          { id: 'core_rodinha', name: 'Abdominal infra / elevação de pernas', sets: 3, reps: '12–15', rest: 45, isCore: true, yt: 'elevacao de pernas abdominal shorts', how: 'Controle na descida sem arquear a lombar.' },
+          { id: 'core_mtn', name: 'Mountain climber (finalizador)', sets: 3, reps: '30–40s', rest: 30, isCore: true, yt: 'mountain climber execucao shorts', how: 'Ritmo firme com ombros sobre as mãos.' }
+        ]
+      },
+      qui: {
+        title: 'Quinta — Inferiores B (Posterior & Glúteos)',
+        exercises: [
+          { id: 'rdl', name: 'Levantamento terra romeno (RDL)', sets: 4, reps: '8–12', rest: 150, isCore: false, yt: 'levantamento terra romeno rdl shorts', how: 'Quadril recua até o limite da lombar neutra.' },
+          { id: 'flex_cad', name: 'Cadeira flexora', sets: 4, reps: '10–15', rest: 75, isCore: false, yt: 'cadeira flexora execucao shorts', how: 'Fase excêntrica controlada.' },
+          { id: 'afundo', name: 'Afundo / passada / búlgaro', sets: 3, reps: '8–12/perna', rest: 90, isCore: false, yt: 'bulgaro passada execucao shorts', how: 'Passos firmes e estabilidade.' },
+          { id: 'hip_thrust', name: 'Elevação pélvica / abdutora', sets: 3, reps: '12–15', rest: 75, isCore: false, yt: 'elevacao pelvica hip thrust shorts', how: 'Contração firme de glúteos no topo.' },
+          { id: 'pant_sent', name: 'Panturrilha sentada', sets: 4, reps: '12–15', rest: 60, isCore: false, yt: 'panturrilha sentada shorts', how: 'Amplitude completa sem quicar.' }
+        ]
+      },
+      sex: {
+        title: 'Sexta — Superiores C + Core Metabólico',
+        exercises: [
+          { id: 'paralelas', name: 'Paralelas / supino inclinado máquina', sets: 3, reps: '8–12', rest: 120, isCore: false, yt: 'paralelas triceps peito shorts', how: 'Ajuste a inclinação ao foco do dia.' },
+          { id: 'rem_baixa', name: 'Remada baixa / puxada neutra', sets: 3, reps: '10–12', rest: 90, isCore: false, yt: 'remada baixa neutra shorts', how: 'Pausa firme na contração.' },
+          { id: 'lat_alto', name: 'Elevação lateral volume (12–20)', sets: 4, reps: '12–20', rest: 60, isCore: false, yt: 'elevacao lateral alta repeticao shorts', how: 'Foco em queima e largura.' },
+          { id: 'bracos_c', name: 'Rosca Scott + Tríceps francês', sets: 3, reps: '10–15', rest: 75, isCore: false, yt: 'rosca scott triceps frances shorts', how: 'Ênfase em alongamento.' },
+          { id: 'core_pallof', name: 'Prancha lateral / anti-rotação', sets: 3, reps: '30s/lado', rest: 45, isCore: true, yt: 'prancha lateral execucao shorts', how: 'Estabilidade lateral do tronco.' },
+          { id: 'core_burpee_light', name: 'Circuito core + polichinelos/remo', sets: 3, reps: '40s', rest: 30, isCore: true, yt: 'treino metabolico core shorts', how: 'Mantenha técnica mesmo com fadiga.' }
+        ]
+      }
+    };
+
+    let state = loadState();
+    let currentWeek = 1;
+    let currentDay = 'seg';
+    let timerSeconds = 90;
+    let timerInterval = null;
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {
+        profile: '',
+        anamnesisCompleted: false,
+        plan: structuredClone(DEFAULT_PLAN),
+        logs: {},
+        history: [],
+        bio: [],
+        anamnesis: {
+          goal: 'Hipertrofia muscular',
+          level: 'Básico / Intermediário',
+          time: 65,
+          equip: 'Academia comercial completa',
+          focus: 'Equilíbrio geral (superiores + inferiores + core)',
+          freeGoal: '',
+          notes: '',
+          consent: false
+        }
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // PWA manifest & service worker embutidos (funciona em HTTP/HTTPS)
+    function setupPwa() {
+      const isFile = location.protocol === 'file:';
+      if (isFile) document.getElementById('pwaHint').classList.remove('hidden');
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 192;
+      canvas.height = 192;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, 192, 192);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 54px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('AF', 96, 98);
+      const iconUrl = canvas.toDataURL('image/png');
+
+      const manifest = {
+        name: 'ApexFit AI',
+        short_name: 'ApexFit AI',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0b1120',
+        theme_color: '#0b1120',
+        icons: [{ src: iconUrl, sizes: '192x192', type: 'image/png' }]
+      };
+      const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(mBlob);
+      document.head.appendChild(link);
+
+      if (!isFile && 'serviceWorker' in navigator) {
+        const swCode = `
+          const CACHE = 'apexfit-pwa-v1';
+          self.addEventListener('install', e => {
+            e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', e => {
+            e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+            self.clients.claim();
+          });
+          self.addEventListener('fetch', e => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match('./'))));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'text/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btnInstall').classList.remove('hidden');
+    });
+
+    document.getElementById('btnInstall').onclick = async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstall').classList.add('hidden');
+    };
+
+    function renderProfile() {
+      document.getElementById('profileStatus').textContent =
+        state.profile ? `Perfil: ${state.profile} • PWA` : 'Perfil: não definido • PWA';
+      document.getElementById('onboardingGate').classList.toggle('hidden', Boolean(state.profile));
+    }
+
+    document.getElementById('btnGateSaveProfile').onclick = () => {
+      const val = document.getElementById('gateProfileInput').value.trim() || 'Atleta Local';
+      state.profile = val;
+      saveState();
+      renderProfile();
+      if (!state.anamnesisCompleted) switchTab('anamnesis');
+      toast('Perfil salvo! Preencha a anamnese.');
+    };
+
+    document.getElementById('btnProfile').onclick = () => {
+      document.getElementById('gateProfileInput').value = state.profile || '';
+      document.getElementById('onboardingGate').classList.remove('hidden');
+    };
+
+    function renderPills() {
+      document.getElementById('weekPills').innerHTML = WEEKS.map(w =>
+        `<button class="pill ${w.w === currentWeek ? 'active' : ''}" data-w="${w.w}" type="button">Sem ${w.w}</button>`
+      ).join('');
+
+      const days = [
+        { k: 'seg', l: 'Seg (Sup A)' },
+        { k: 'ter', l: 'Ter (Inf A)' },
+        { k: 'qua', l: 'Qua (Sup B)' },
+        { k: 'qui', l: 'Qui (Inf B)' },
+        { k: 'sex', l: 'Sex (Sup C)' }
+      ];
+      document.getElementById('dayPills').innerHTML = days.map(d =>
+        `<button class="pill ${d.k === currentDay ? 'active' : ''}" data-d="${d.k}" type="button">${d.l}</button>`
+      ).join('');
+
+      const wk = WEEKS.find(x => x.w === currentWeek);
+      document.getElementById('weekBadge').textContent = `Semana ${wk.w} • ${wk.rir}`;
+
+      document.querySelectorAll('#weekPills button').forEach(b => b.onclick = () => {
+        currentWeek = Number(b.dataset.w);
+        renderPills();
+        renderWorkout();
+      });
+      document.querySelectorAll('#dayPills button').forEach(b => b.onclick = () => {
+        currentDay = b.dataset.d;
+        renderPills();
+        renderWorkout();
+      });
+    }
+
+    function getLogKey(exId) {
+      return `w${currentWeek}_${currentDay}_${exId}`;
+    }
+
+    function renderWorkout() {
+      const dayPlan = state.plan[currentDay] || DEFAULT_PLAN[currentDay];
+      const isDeload = currentWeek === 5;
+      const container = document.getElementById('workoutList');
+
+      container.innerHTML = dayPlan.exercises.map(ex => {
+        const setsCount = isDeload ? Math.max(2, Math.round(ex.sets * 0.65)) : ex.sets;
+        const key = getLogKey(ex.id);
+        const log = state.logs[key] || { sets: [], note: '' };
+
+        let setsHtml = '';
+        for (let i = 0; i < setsCount; i++) {
+          const s = log.sets[i] || { load: '', reps: '', done: false };
+          setsHtml += `
+            <div class="set-row">
+              <div class="set-label">S${i + 1}</div>
+              <input type="text" placeholder="Carga (kg/PC)" value="${s.load}" data-ex="${ex.id}" data-s="${i}" data-f="load" />
+              <input type="text" placeholder="Reps/Seg" value="${s.reps}" data-ex="${ex.id}" data-s="${i}" data-f="reps" />
+              <button class="set-done ${s.done ? 'checked' : ''}" data-ex="${ex.id}" data-s="${i}" data-action="done" type="button">✓</button>
+            </div>
+          `;
+        }
+
+        const ytUrl = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ex.yt || ex.name);
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">${ex.name}</h3>
+              <span class="badge ${ex.isCore ? 'badge-core' : 'badge-blue'}">${ex.isCore ? 'CORE & QUEIMA' : 'HIPERTROFIA'}</span>
+            </div>
+            <div class="exercise-meta">
+              <span>${setsCount} séries</span>
+              <span>Alvo: ${ex.reps}</span>
+              <button type="button" style="padding:2px 8px;font-size:0.74rem;" data-rest="${ex.rest}">Descanso ${ex.rest}s</button>
+            </div>
+            ${setsHtml}
+            <input type="text" placeholder="Anotação do exercício..." value="${log.note || ''}" data-ex="${ex.id}" data-f="note" style="margin-top:4px;" />
+            <details>
+              <summary>Como Executar</summary>
+              <p class="muted" style="margin:8px 0 4px;color:var(--text);">${ex.how}</p>
+              <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener noreferrer">▶ Ver vídeo curto no YouTube</a>
+            </details>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const exId = inp.dataset.ex;
+          const field = inp.dataset.f;
+          const key = getLogKey(exId);
+          state.logs[key] = state.logs[key] || { sets: [], note: '' };
+          if (field === 'note') state.logs[key].note = inp.value;
+          else {
+            const idx = Number(inp.dataset.s);
+            state.logs[key].sets[idx] = state.logs[key].sets[idx] || { load: '', reps: '', done: false };
+            state.logs[key].sets[idx][field] = inp.value;
+          }
+          saveState();
+        });
+      });
+
+      container.querySelectorAll('[data-action="done"]').forEach(btn => {
+        btn.onclick = () => {
+          const exId = btn.dataset.ex;
+          const idx = Number(btn.dataset.s);
+          const key = getLogKey(exId);
+          state.logs[key] = state.logs[key] || { sets: [], note: '' };
+          state.logs[key].sets[idx] = state.logs[key].sets[idx] || { load: '', reps: '', done: false };
+          state.logs[key].sets[idx].done = !state.logs[key].sets[idx].done;
+          saveState();
+          renderWorkout();
+        };
+      });
+
+      container.querySelectorAll('[data-rest]').forEach(btn => {
+        btn.onclick = () => {
+          startTimer(Number(btn.dataset.rest));
+          switchTab('timer');
+        };
+      });
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    function startTimer(seconds) {
+      if (typeof seconds === 'number') timerSeconds = seconds;
+      clearInterval(timerInterval);
+      updateTimerDisplay();
+      document.getElementById('btnTimerToggle').textContent = 'Pausar';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          document.getElementById('btnTimerToggle').textContent = 'Iniciar';
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          toast('Tempo de descanso encerrado!');
+        }
+      }, 1000);
+    }
+
+    document.querySelectorAll('[data-preset]').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('[data-preset]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSeconds = Number(b.dataset.preset);
+        updateTimerDisplay();
+        document.getElementById('btnTimerToggle').textContent = 'Iniciar';
+      };
+    });
+
+    document.getElementById('btnTimerToggle').onclick = () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('btnTimerToggle').textContent = 'Iniciar';
+      } else startTimer();
+    };
+    document.getElementById('btnTimerReset').onclick = () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 90;
+      updateTimerDisplay();
+      document.getElementById('btnTimerToggle').textContent = 'Iniciar';
+    };
+    document.getElementById('btnTimerPlus').onclick = () => { timerSeconds += 15; updateTimerDisplay(); };
+
+    function hydrateAnamnesis() {
+      const a = state.anamnesis || {};
+      document.getElementById('anamGoal').value = a.goal || 'Hipertrofia muscular';
+      document.getElementById('anamLevel').value = a.level || 'Básico / Intermediário';
+      document.getElementById('anamTime').value = a.time || 65;
+      document.getElementById('anamEquip').value = a.equip || 'Academia comercial completa';
+      document.getElementById('anamFocus').value = a.focus || 'Equilíbrio geral (superiores + inferiores + core)';
+      document.getElementById('anamFreeGoal').value = a.freeGoal || '';
+      document.getElementById('anamNotes').value = a.notes || '';
+      document.getElementById('anamConsent').checked = Boolean(a.consent);
+    }
+
+    function readAnamnesis() {
+      return {
+        goal: document.getElementById('anamGoal').value,
+        level: document.getElementById('anamLevel').value,
+        time: Number(document.getElementById('anamTime').value) || 60,
+        equip: document.getElementById('anamEquip').value,
+        focus: document.getElementById('anamFocus').value,
+        freeGoal: document.getElementById('anamFreeGoal').value.trim(),
+        notes: document.getElementById('anamNotes').value.trim(),
+        consent: document.getElementById('anamConsent').checked
+      };
+    }
+
+    function buildLocalGuidance(a, isReview = false) {
+      const freeLine = a.freeGoal ? `Desejo livre interpretado: "${a.freeGoal}". ` : '';
+      const notesLine = a.notes ? `Observação articular: "${a.notes}" (priorize amplitude sem dor). ` : '';
+      if (isReview) {
+        return `Revisão periódica (${state.history.length} sessões, ${state.bio.length} avaliações): ${freeLine}Se você atingiu o topo da faixa de repetições com 1–2 RIR, suba +2,5 a 5 kg nos compostos de superiores ou +5 a 10 kg nos inferiores. Na Semana 5, aplique o deload.`;
+      }
+      return `Plano 8 semanas estruturado para ${a.goal} (${a.focus}, ${a.level}, ~${a.time} min/sessão, ${a.equip}). ${freeLine}${notesLine}Seg/Qua/Sex mantêm superiores completos + core/queima; Ter/Qui mantêm inferiores; Semana 5 em deload.`;
+    }
+
+    document.getElementById('btnSaveAnamnesis').onclick = () => {
+      const a = readAnamnesis();
+      if (!a.consent) return toast('Marque o Termo de Aceite para salvar.');
+      state.anamnesis = a;
+      state.anamnesisCompleted = true;
+      saveState();
+      toast('Anamnese salva!');
+    };
+
+    document.getElementById('btnGenerateAI').onclick = async () => {
+      const a = readAnamnesis();
+      if (!a.consent) return toast('Marque o Termo de Aceite antes de gerar.');
+      state.anamnesis = a;
+      state.anamnesisCompleted = true;
+      saveState();
+      const box = document.getElementById('aiFeedback');
+      box.style.display = 'block';
+      box.innerHTML = `<strong>Diretriz do Tutor (8 Semanas):</strong><br><p style="margin:8px 0 0;">${buildLocalGuidance(a, false)}</p>`;
+    };
+
+    document.getElementById('btnTutorReview').onclick = () => {
+      switchTab('anamnesis');
+      const box = document.getElementById('aiFeedback');
+      box.style.display = 'block';
+      box.innerHTML = `<strong>Acompanhamento Periódico:</strong><br><p style="margin:8px 0 0;">${buildLocalGuidance(state.anamnesis, true)}</p>`;
+    };
+
+    document.getElementById('btnSaveSession').onclick = () => {
+      state.history.unshift({
+        date: new Date().toLocaleString('pt-BR'),
+        week: currentWeek,
+        day: currentDay,
+        snapshot: Object.entries(state.logs).filter(([k]) => k.startsWith(`w${currentWeek}_${currentDay}_`))
+      });
+      saveState();
+      renderHistory();
+      toast('Sessão salva na evolução!');
+    };
+
+    function renderHistory() {
+      const el = document.getElementById('historyList');
+      if (!state.history.length) return (el.innerHTML = '<p class="muted">Nenhuma sessão salva ainda.</p>');
+      el.innerHTML = state.history.map(h => `
+        <div class="history-item">
+          <strong>Semana ${h.week} • ${h.day.toUpperCase()}</strong>
+          <span class="muted"> — ${h.date}</span>
+          <div class="muted">${h.snapshot.length} exercícios registrados</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btnSaveBio').onclick = () => {
+      const entry = {
+        date: new Date().toLocaleDateString('pt-BR'),
+        weight: document.getElementById('bioWeight').value,
+        fat: document.getElementById('bioFat').value,
+        muscle: document.getElementById('bioMuscle').value,
+        visceral: document.getElementById('bioVisceral').value,
+        bmr: document.getElementById('bioBmr').value,
+        chest: document.getElementById('bioChest').value,
+        waist: document.getElementById('bioWaist').value,
+        abdomen: document.getElementById('bioAbdomen').value,
+        hips: document.getElementById('bioHips').value,
+        arm: document.getElementById('bioArm').value,
+        thigh: document.getElementById('bioThigh').value,
+        calf: document.getElementById('bioCalf').value
+      };
+      state.bio.unshift(entry);
+      saveState();
+      renderBio();
+      toast('Bioimpedância e medidas registradas.');
+    };
+
+    function renderBio() {
+      const el = document.getElementById('bioList');
+      if (!state.bio.length) return (el.innerHTML = '<p class="muted">Nenhuma bioimpedância registrada.</p>');
+      el.innerHTML = state.bio.map(b => `
+        <div class="history-item">
+          <strong>${b.date}</strong> — Peso: ${b.weight || '-'} kg | Gordura: ${b.fat || '-'}% | Músculo: ${b.muscle || '-'} kg | TMB: ${b.bmr || '-'} kcal
+          <div class="muted">Peito: ${b.chest || '-'} | Cintura: ${b.waist || '-'} | Abd: ${b.abdomen || '-'} | Quadril: ${b.hips || '-'} | Braço: ${b.arm || '-'} | Coxa: ${b.thigh || '-'} | Pant: ${b.calf || '-'} cm</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btnExport').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'apexfit-pwa-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById('inputImport').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = JSON.parse(reader.result);
+          saveState();
+          hydrateAnamnesis();
+          renderProfile();
+          renderPills();
+          renderWorkout();
+          renderHistory();
+          renderBio();
+          toast('Backup importado!');
+        } catch (_) {
+          toast('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    }
+    document.querySelectorAll('.nav-btn').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+
+    setupPwa();
+    hydrateAnamnesis();
+    renderProfile();
+    renderPills();
+    renderWorkout();
+    renderHistory();
+    renderBio();
+    updateTimerDisplay();
+  </script>
+</body>
+</html>
